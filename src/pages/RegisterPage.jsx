@@ -1,23 +1,15 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import {
-  Eye,
-  EyeOff,
-  UserPlus,
-  Info,
-  CheckCircle2,
-  LayoutDashboard,
-} from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff, UserPlus, Info, AlertCircle, WifiOff } from 'lucide-react';
 import Logo from '../components/common/Logo';
 import Button from '../components/common/Button';
-import { useLanguage } from '../context/LanguageContext';
-import {
-  IS_AUTH_BACKEND_CONNECTED,
-  validateUnifiedRegistration,
-} from '../services/authService';
+import { useAuth } from '../context/AuthContext';
+import { validateUnifiedRegistration } from '../services/authService';
 
 export default function RegisterPage() {
-  const { language } = useLanguage();
+  const navigate = useNavigate();
+  const { register, backendStatus } = useAuth();
+
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -27,8 +19,9 @@ export default function RegisterPage() {
     acceptTerms: false,
   });
   const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [feedback, setFeedback] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -38,22 +31,38 @@ export default function RegisterPage() {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setServerError('');
     const validationErrors = validateUnifiedRegistration(form);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
-      setFeedback(null);
       return;
     }
 
     setErrors({});
-    setFeedback({
-      type: 'info',
-      text: IS_AUTH_BACKEND_CONNECTED
-        ? 'Auth endpoint configured.'
-        : 'All registration fields validated! Because the authentication backend is scheduled for Step 04, no real user account or password session was created here. You can explore the Owner Dashboard preview below.',
-    });
+    setSubmitting(true);
+    try {
+      const res = await register({
+        name: form.name.trim(),
+        email: form.email.trim().toLowerCase(),
+        phone: form.phone.trim(),
+        password: form.password,
+        confirmPassword: form.confirmPassword,
+        acceptTerms: form.acceptTerms,
+      });
+      navigate('/verify-otp', {
+        state: {
+          target: form.email.trim().toLowerCase(),
+          purpose: 'VERIFY_ACCOUNT',
+          otpInfo: res.otp,
+        },
+      });
+    } catch (err) {
+      setServerError(err.message || 'Registration failed. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -65,33 +74,37 @@ export default function RegisterPage() {
               <Logo size="md" />
             </Link>
             <h1 className="mt-5 text-2xl font-extrabold text-[#0B2A44]">
-              {language === 'hi' ? 'APNA DERA अकाउंट बनाएँ' : 'Create Your Account'}
+              Create Your Account
             </h1>
             <p className="mt-1.5 text-sm text-slate-600">
-              {language === 'hi'
-                ? 'एक ही अकाउंट से आप कमरा खोज भी सकते हैं और किराये पर भी दे सकते हैं।'
-                : 'One unified account lets you both search rooms and list your rooms in Patna.'}
+              One unified account to both <strong>Find a Room</strong> and <strong>Rent Your Room</strong>.
             </p>
           </div>
 
-          <div className="mt-5 flex items-start gap-2 rounded-xl bg-[#E6F6F3] p-3 text-xs leading-relaxed text-[#0B2A44]">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#14A38B]" />
-            <span>
-              <strong>Integration-ready form (Step 03):</strong> Backend authentication &amp; secure sessions connect in Step 04. This form does not simulate fake secure authentication.
-            </span>
-          </div>
+          {backendStatus.checked && !backendStatus.online ? (
+            <div className="mt-5 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+              <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+              <span>
+                <strong>Backend offline:</strong> Run <code className="rounded bg-amber-100 px-1 py-0.5">cd server &amp;&amp; npm start</code> to enable real account registration &amp; OTP verification.
+              </span>
+            </div>
+          ) : (
+            <div className="mt-5 flex items-start gap-2 rounded-xl bg-[#E6F6F3] p-3 text-xs leading-relaxed text-[#0B2A44]">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#14A38B]" />
+              <span>
+                Passwords are hashed with bcrypt (12 rounds). New accounts always receive the standard <strong>USER</strong> role.
+              </span>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
-            {feedback && (
-              <div className="space-y-3 rounded-xl border border-[#14A38B]/30 bg-[#E6F6F3] p-4 text-xs font-medium text-[#0B2A44]">
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#14A38B]" />
-                  <span>{feedback.text}</span>
-                </div>
-                <Button to="/owner/dashboard" variant="navy" size="sm" fullWidth>
-                  <LayoutDashboard className="h-4 w-4" />
-                  Open Owner Dashboard Preview
-                </Button>
+            {serverError && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{serverError}</span>
               </div>
             )}
 
@@ -205,7 +218,7 @@ export default function RegisterPage() {
                   className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#14A38B] focus:ring-[#14A38B]"
                 />
                 <span>
-                  I accept APNA DERA’s Terms and Conditions and understand that listings go through admin verification before going live.
+                  I accept APNA DERA’s Terms and Conditions and understand that room listings undergo Super Admin verification before public release.
                 </span>
               </label>
               {errors.acceptTerms && (
@@ -213,9 +226,9 @@ export default function RegisterPage() {
               )}
             </div>
 
-            <Button type="submit" variant="primary" size="lg" fullWidth>
+            <Button type="submit" variant="primary" size="lg" fullWidth disabled={submitting}>
               <UserPlus className="h-4 w-4" />
-              Create Account (Backend Pending)
+              {submitting ? 'Creating Account...' : 'Create Account'}
             </Button>
           </form>
 

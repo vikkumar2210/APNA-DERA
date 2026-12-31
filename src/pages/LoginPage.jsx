@@ -1,32 +1,52 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Eye, EyeOff, LogIn, ShieldCheck, Info, LayoutDashboard } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  Eye,
+  EyeOff,
+  LogIn,
+  ShieldCheck,
+  Info,
+  AlertCircle,
+  WifiOff,
+  LayoutDashboard,
+} from 'lucide-react';
 import Logo from '../components/common/Logo';
 import Button from '../components/common/Button';
+import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { validateLoginForm } from '../services/authService';
 
 export default function LoginPage() {
+  const navigate = useNavigate();
   const { language } = useLanguage();
+  const { login, backendStatus } = useAuth();
+
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
-  const [feedback, setFeedback] = useState(null);
+  const [serverError, setServerError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setServerError('');
     const validationErrors = validateLoginForm(identifier, password);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
-      setFeedback(null);
       return;
     }
     setErrors({});
-    setFeedback({
-      type: 'info',
-      text: 'Credentials validated on client side. Live backend authentication and secure session cookies connect in Step 04. No fake login session was created.',
-    });
+    setSubmitting(true);
+    try {
+      await login({ identifier: identifier.trim(), password, rememberMe });
+      navigate('/profile');
+    } catch (err) {
+      setServerError(err.message || 'Unable to sign in. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -41,25 +61,36 @@ export default function LoginPage() {
               {language === 'hi' ? 'अपने अकाउंट में लॉगिन करें' : 'Welcome Back'}
             </h1>
             <p className="mt-1.5 text-sm text-slate-600">
-              One account to search rooms &amp; manage your Patna listings.
+              One unified account to search rooms, chat, and manage your Patna listings.
             </p>
           </div>
 
-          <div className="mt-5 flex items-start gap-2 rounded-xl bg-[#E6F6F3] p-3 text-xs leading-relaxed text-[#0B2A44]">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#14A38B]" />
-            <span>
-              <strong>Step 03 Preview:</strong> Backend auth is scheduled for Step 04. You can explore the demo Owner Dashboard directly below.
-            </span>
-          </div>
+          {backendStatus.checked && !backendStatus.online ? (
+            <div className="mt-5 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+              <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+              <span>
+                <strong>Backend offline:</strong> Start the Step 04 server with{' '}
+                <code className="rounded bg-amber-100 px-1 py-0.5">cd server &amp;&amp; npm start</code>{' '}
+                for live login, OTP, chat, and notifications.
+              </span>
+            </div>
+          ) : (
+            <div className="mt-5 flex items-start gap-2 rounded-xl bg-[#E6F6F3] p-3 text-xs leading-relaxed text-[#0B2A44]">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#14A38B]" />
+              <span>
+                Protected by bcrypt password hashing, short-lived JWT access tokens, HTTP-only refresh cookies &amp; login rate limiting.
+              </span>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
-            {feedback && (
-              <div className="space-y-3 rounded-xl border border-[#14A38B]/30 bg-[#E6F6F3] p-4 text-xs font-medium text-[#0B2A44]">
-                <p>{feedback.text}</p>
-                <Button to="/owner/dashboard" variant="navy" size="sm" fullWidth>
-                  <LayoutDashboard className="h-4 w-4" />
-                  Open Owner Dashboard Preview
-                </Button>
+            {serverError && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{serverError}</span>
               </div>
             )}
 
@@ -123,16 +154,26 @@ export default function LoginPage() {
               )}
             </div>
 
-            <Button type="submit" variant="primary" size="lg" fullWidth>
+            <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="h-4 w-4 rounded border-slate-300 text-[#14A38B] focus:ring-[#14A38B]"
+              />
+              <span>Remember me on this device (30-day refresh session)</span>
+            </label>
+
+            <Button type="submit" variant="primary" size="lg" fullWidth disabled={submitting}>
               <LogIn className="h-4 w-4" />
-              Login (Backend Pending)
+              {submitting ? 'Signing In...' : 'Login'}
             </Button>
           </form>
 
           <div className="mt-4">
             <Button to="/owner/dashboard" variant="secondary" size="sm" fullWidth>
               <LayoutDashboard className="h-4 w-4 text-[#14A38B]" />
-              Preview Owner Dashboard (Demo Data)
+              Explore Demo Owner Workspace
             </Button>
           </div>
 

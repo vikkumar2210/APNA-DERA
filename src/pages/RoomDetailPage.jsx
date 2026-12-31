@@ -448,17 +448,17 @@ export default function RoomDetailPage() {
                   </p>
 
                   <Button
+                    to={`/chat?roomId=${encodeURIComponent(room.id)}`}
                     variant="primary"
                     fullWidth
                     size="lg"
-                    className="mt-4 cursor-not-allowed opacity-75"
-                    disabled
+                    className="mt-4"
                   >
                     <MessageSquare className="h-4 w-4" />
-                    Chat With Owner (Step 04)
+                    Chat With Owner
                   </Button>
                   <p className="mt-2 text-center text-[11px] font-medium text-slate-500">
-                    Real-time owner chat will be connected in STEP 04.
+                    Powered by authenticated Socket.IO chat (requires login).
                   </p>
 
                   <Button

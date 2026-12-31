@@ -1,28 +1,39 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { KeyRound, ArrowLeft, Info } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { KeyRound, ArrowLeft, AlertCircle, Info } from 'lucide-react';
 import Logo from '../components/common/Logo';
 import Button from '../components/common/Button';
-import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
 
 export default function ForgotPasswordPage() {
-  const { language } = useLanguage();
-  const [contact, setContact] = useState('');
-  const [feedback, setFeedback] = useState(null);
+  const navigate = useNavigate();
+  const { forgotPassword } = useAuth();
+  const [identifier, setIdentifier] = useState('');
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!contact.trim()) {
-      setFeedback({
-        type: 'error',
-        text: 'Please enter your registered email address or mobile number.',
-      });
+    setError('');
+    if (!identifier.trim()) {
+      setError('Please enter your registered email address or mobile number.');
       return;
     }
-    setFeedback({
-      type: 'info',
-      text: 'Step 01 Preview: OTP and email password-reset services are NOT connected yet. No message or OTP was sent.',
-    });
+
+    setSubmitting(true);
+    try {
+      const res = await forgotPassword(identifier.trim());
+      navigate('/reset-password', {
+        state: {
+          identifier: identifier.trim().toLowerCase(),
+          otpInfo: res,
+        },
+      });
+    } catch (err) {
+      setError(err.message || 'Could not start password recovery.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -37,53 +48,47 @@ export default function ForgotPasswordPage() {
               <KeyRound className="h-6 w-6" />
             </div>
             <h1 className="mt-4 text-2xl font-extrabold text-[#0B2A44]">
-              {language === 'hi' ? 'पासवर्ड रीसेट करें' : 'Forgot Password'}
+              Forgot Password
             </h1>
             <p className="mt-1.5 text-sm text-slate-600">
-              {language === 'hi'
-                ? 'अपना रजिस्टर्ड ईमेल या मोबाइल नंबर दर्ज करें।'
-                : 'Enter your registered email or mobile number to preview the recovery flow.'}
+              Enter your registered email or mobile number to begin OTP password recovery.
             </p>
           </div>
 
           <div className="mt-5 flex items-start gap-2 rounded-xl bg-[#E6F6F3] p-3 text-xs leading-relaxed text-[#0B2A44]">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#14A38B]" />
             <span>
-              {language === 'hi'
-                ? 'Step 01 प्रीव्यू: OTP और ईमेल रीसेट अभी काम नहीं कर रहे हैं।'
-                : 'Step 01 Preview: OTP & email password reset are planned for upcoming steps and are not active yet.'}
+              Flow: Registered Email/Mobile → OTP Verification → New Password → Login. SMS/Email delivery requires configured server provider env vars.
             </span>
           </div>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
-            {feedback && (
+            {error && (
               <div
-                className={`rounded-xl px-4 py-3 text-xs font-semibold ${
-                  feedback.type === 'error'
-                    ? 'border border-red-200 bg-red-50 text-red-700'
-                    : 'border border-[#14A38B]/30 bg-[#E6F6F3] text-[#0B2A44]'
-                }`}
+                role="alert"
+                className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700"
               >
-                {feedback.text}
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{error}</span>
               </div>
             )}
 
             <div>
               <label htmlFor="forgot-contact" className="label-field">
-                {language === 'hi' ? 'ईमेल या मोबाइल नंबर' : 'Email or Mobile Number'}
+                Email or Mobile Number
               </label>
               <input
                 id="forgot-contact"
                 type="text"
-                value={contact}
-                onChange={(e) => setContact(e.target.value)}
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
                 placeholder="you@example.com or 10-digit number"
                 className="input-field"
               />
             </div>
 
-            <Button type="submit" variant="primary" size="lg" fullWidth>
-              {language === 'hi' ? 'रीसेट फ्लो प्रीव्यू करें' : 'Continue (Preview Only)'}
+            <Button type="submit" variant="primary" size="lg" fullWidth disabled={submitting}>
+              {submitting ? 'Processing...' : 'Request Password Reset OTP'}
             </Button>
           </form>
 
@@ -93,7 +98,7 @@ export default function ForgotPasswordPage() {
               className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0B2A44] transition hover:text-[#14A38B]"
             >
               <ArrowLeft className="h-4 w-4" />
-              {language === 'hi' ? 'लॉगिन पर वापस जाएँ' : 'Back to Login'}
+              Back to Login
             </Link>
           </div>
         </div>

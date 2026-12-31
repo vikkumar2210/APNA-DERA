@@ -16,8 +16,8 @@ export const TRANSLATIONS = {
       adminLogin: 'Admin Login',
     },
     demoBanner: {
-      badge: 'STEP 03 · OWNER DASHBOARD PREVIEW',
-      text: 'Room discovery map (Step 02) & Owner Dashboard (Step 03) are active with clearly labeled DEMO data. Live auth backend, Cloudinary uploads & chat launch in Step 04.',
+      badge: 'STEP 05 · FULL PLATFORM CONTROL',
+      text: 'Steps 01–05 active: Room discovery, Owner Dashboard, secure Auth/Chat/Notifications, and protected Super Admin Panel (/admin/login). Sample data is marked DEMO.',
     },
     hero: {
       eyebrow: 'Patna’s Dedicated Room Rental Platform',
@@ -161,8 +161,8 @@ export const TRANSLATIONS = {
       adminLogin: 'एडमिन लॉगिन',
     },
     demoBanner: {
-      badge: 'STEP 03 · ओनर डैशबोर्ड प्रीव्यू',
-      text: 'लोकेशन खोज (Step 02) व ओनर डैशबोर्ड (Step 03) डेमो डेटा के साथ सक्रिय हैं। लाइव ऑथ, Cloudinary अपलोड व चैट Step 04 में जुड़ेंगे।',
+      badge: 'STEP 05 · पूर्ण प्लेटफ़ॉर्म कंट्रोल',
+      text: 'Steps 01–05 सक्रिय: लोकेशन खोज, ओनर डैशबोर्ड, सिक्योर ऑथ/चैट और प्रोटेक्टेड सुपर एडमिन पैनल (/admin/login)। सैंपल डेटा DEMO चिह्नित है।',
     },
     hero: {
       eyebrow: 'पटना का समर्पित रूम रेंटल प्लेटफ़ॉर्म',

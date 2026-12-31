@@ -77,14 +77,9 @@ export default function EnquiriesSection() {
             </div>
 
             <div className="shrink-0">
-              <Button
-                variant="navy"
-                size="sm"
-                disabled
-                className="cursor-not-allowed opacity-75"
-              >
+              <Button to="/chat" variant="navy" size="sm">
                 <MessageSquare className="h-4 w-4" />
-                Open Chat (Step 04)
+                Open Chat
               </Button>
             </div>
           </div>
