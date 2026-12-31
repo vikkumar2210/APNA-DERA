@@ -1,0 +1,110 @@
+@import 'leaflet/dist/leaflet.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+  }
+
+  body {
+    background-color: #F5F8FA;
+    color: #0B2A44;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer utilities {
+  .container-app {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .card-surface {
+    @apply rounded-2xl border border-[#E2E9F0] bg-white shadow-soft;
+  }
+
+  .input-field {
+    @apply w-full rounded-xl border border-[#D4DFE8] bg-white px-4 py-2.5 text-sm text-[#0B2A44] placeholder:text-[#7A8E9E] transition focus:border-[#14A38B] focus:outline-none focus:ring-2 focus:ring-[#14A38B]/20;
+  }
+
+  .label-field {
+    @apply mb-1.5 block text-sm font-semibold text-[#0B2A44];
+  }
+}
+
+/* Custom APNA DERA Leaflet Map Styles */
+.apna-map-wrapper .leaflet-container {
+  font-family: 'Plus Jakarta Sans', 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+  z-index: 0;
+  background-color: #E8F0F6;
+}
+
+.apna-map-wrapper .leaflet-popup-content-wrapper {
+  border-radius: 1rem;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 18px 40px -12px rgba(11, 42, 68, 0.25);
+  border: 1px solid #E2E9F0;
+}
+
+.apna-map-wrapper .leaflet-popup-content {
+  margin: 0;
+  width: 248px !important;
+}
+
+.apna-map-wrapper .leaflet-popup-close-button {
+  color: #FFFFFF !important;
+  background: rgba(11, 42, 68, 0.72) !important;
+  border-radius: 9999px;
+  width: 24px !important;
+  height: 24px !important;
+  top: 8px !important;
+  right: 8px !important;
+  line-height: 22px !important;
+  font-size: 16px !important;
+  text-align: center;
+}
+
+.apna-price-marker {
+  background: transparent;
+  border: none;
+}
+
+.apna-price-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: #0B2A44;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 800;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 6px 16px rgba(11, 42, 68, 0.28);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.apna-price-pill:hover,
+.apna-price-pill.is-active {
+  background: #14A38B;
+  transform: scale(1.08);
+}
+
+.apna-user-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #14A38B;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 0 0 6px rgba(20, 163, 139, 0.28);
+}
